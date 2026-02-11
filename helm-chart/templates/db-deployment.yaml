@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "cream.fullname" . }}-db
+  labels:
+    {{- include "cream.labels" . | nindent 4 }}
+    {{- include "cream.db.selectorLabels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "cream.db.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "cream.labels" . | nindent 8 }}
+        {{- include "cream.db.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: postgresql
+          image: "{{ .Values.database.image.repository }}:{{ .Values.database.image.tag }}"
+          imagePullPolicy: {{ .Values.database.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.database.port }}
+              protocol: TCP
+              name: postgresql
+          env:
+            - name: POSTGRESQL_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "cream.fullname" . }}-db-secret
+                  key: POSTGRES_USER
+            - name: POSTGRESQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "cream.fullname" . }}-db-secret
+                  key: POSTGRES_PASSWORD
+            - name: POSTGRESQL_DATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "cream.fullname" . }}-db-secret
+                  key: POSTGRES_DB
+          {{- if .Values.database.persistence.enabled }}
+          volumeMounts:
+            - name: db-data
+              mountPath: /var/lib/pgsql/data
+          {{- end }}
+          resources:
+            {{- toYaml .Values.database.resources | nindent 12 }}
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - pg_isready -U {{ .Values.database.user }} -d {{ .Values.database.name }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - pg_isready -U {{ .Values.database.user }} -d {{ .Values.database.name }}
+            initialDelaySeconds: 30
+            periodSeconds: 20
+      {{- if .Values.database.persistence.enabled }}
+      volumes:
+        - name: db-data
+          persistentVolumeClaim:
+            claimName: {{ include "cream.fullname" . }}-db-pvc
+      {{- end }}

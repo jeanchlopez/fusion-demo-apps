@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }} — Cream de la Crème{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🧾 Order <em>#{{ order.id }}</em></h1>
+    <div class="btn-group">
+        <a href="{{ url_for('orders_list') }}" class="btn btn--secondary">← All Orders</a>
+        <form method="POST" action="{{ url_for('order_delete', order_id=order.id) }}" style="display:inline;"
+              onsubmit="return confirm('Delete this order?');">
+            <button type="submit" class="btn btn--danger">🗑 Delete Order</button>
+        </form>
+    </div>
+</div>
+
+<div class="grid-2">
+    <!-- Order Info -->
+    <div class="card">
+        <div class="card__header">Order Information</div>
+        <div class="card__body">
+            <p><strong>Customer:</strong> {{ order.customer_name }}</p>
+            <p style="margin-top: 0.5rem;">
+                <strong>Location:</strong>
+                {% if order.location.location_type == 'truck' %}🚚{% else %}🏪{% endif %}
+                <a href="{{ url_for('location_detail', loc_id=order.location_id) }}">{{ order.location.name }}</a>
+            </p>
+            <p style="margin-top: 0.5rem;"><strong>Date:</strong> {{ order.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+            <p style="margin-top: 0.5rem;">
+                <strong>Status:</strong>
+                <span class="badge badge--{{ order.status }}">{{ order.status }}</span>
+            </p>
+            <p style="margin-top: 0.5rem;"><strong>Tax Rate Applied:</strong> {{ "%.3f"|format(order.tax_rate_applied) }}%</p>
+
+            <!-- Status Update -->
+            <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--clr-border);">
+                <form method="POST" action="{{ url_for('order_update_status', order_id=order.id) }}" style="display: flex; gap: 0.5rem; align-items: center;">
+                    <label for="status" style="font-weight: 600; font-size: 0.85rem; white-space: nowrap;">Update Status:</label>
+                    <select name="status" id="status" class="form-control" style="width: auto;">
+                        <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>⏳ Pending</option>
+                        <option value="completed" {% if order.status == 'completed' %}selected{% endif %}>✅ Completed</option>
+                        <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>❌ Cancelled</option>
+                    </select>
+                    <button type="submit" class="btn btn--primary btn--sm">Update</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Price Breakdown -->
+    <div class="card">
+        <div class="card__header">Price Breakdown</div>
+        <div class="card__body">
+            <div class="price-breakdown">
+                <div class="price-row">
+                    <span>Subtotal</span>
+                    <span class="price-tag">${{ "%.2f"|format(order.subtotal) }}</span>
+                </div>
+                <div class="price-row">
+                    <span>Tax ({{ "%.3f"|format(order.tax_rate_applied) }}%)</span>
+                    <span>${{ "%.2f"|format(order.tax_amount) }}</span>
+                </div>
+                <div class="price-row">
+                    <span>Tip</span>
+                    <span>${{ "%.2f"|format(order.tip_amount) }}</span>
+                </div>
+                <div class="price-row price-row--total">
+                    <span>Total</span>
+                    <span class="price-tag price-tag--lg">${{ "%.2f"|format(order.total) }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Order Items -->
+<div style="margin-top: 1.5rem;">
+    <h2 style="font-family: var(--ff-display); font-size: 1.3rem; margin-bottom: 1rem; color: var(--clr-chocolate);">Order Items</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Size</th>
+                    <th>Unit Price</th>
+                    <th>Quantity</th>
+                    <th>Line Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items %}
+                <tr>
+                    <td><strong>🍨 {{ item.product_name }}</strong></td>
+                    <td><span class="badge badge--{{ item.size }}">{{ item.size|capitalize }}</span></td>
+                    <td class="price-tag">${{ "%.2f"|format(item.unit_price) }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td class="price-tag">${{ "%.2f"|format(item.line_total) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

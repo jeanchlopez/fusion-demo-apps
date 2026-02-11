@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Orders — Cream de la Crème{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📋 <em>Orders</em></h1>
+    <a href="{{ url_for('order_select_location') }}" class="btn btn--primary">+ New Order</a>
+</div>
+
+<div class="filter-tabs">
+    <a href="{{ url_for('orders_list', status='all') }}"
+       class="filter-tab {% if status_filter == 'all' %}filter-tab--active{% endif %}">All</a>
+    <a href="{{ url_for('orders_list', status='pending') }}"
+       class="filter-tab {% if status_filter == 'pending' %}filter-tab--active{% endif %}">Pending</a>
+    <a href="{{ url_for('orders_list', status='completed') }}"
+       class="filter-tab {% if status_filter == 'completed' %}filter-tab--active{% endif %}">Completed</a>
+    <a href="{{ url_for('orders_list', status='cancelled') }}"
+       class="filter-tab {% if status_filter == 'cancelled' %}filter-tab--active{% endif %}">Cancelled</a>
+</div>
+
+{% if orders %}
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Location</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Subtotal</th>
+                <th>Tax</th>
+                <th>Tip</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td><a href="{{ url_for('order_detail', order_id=order.id) }}" style="font-weight: 600;">#{{ order.id }}</a></td>
+                <td>
+                    {% if order.location.location_type == 'truck' %}🚚{% else %}🏪{% endif %}
+                    {{ order.location.name }}
+                </td>
+                <td>{{ order.customer_name }}</td>
+                <td>{{ order.items|length }}</td>
+                <td>${{ "%.2f"|format(order.subtotal) }}</td>
+                <td>${{ "%.2f"|format(order.tax_amount) }}</td>
+                <td>${{ "%.2f"|format(order.tip_amount) }}</td>
+                <td class="price-tag">${{ "%.2f"|format(order.total) }}</td>
+                <td><span class="badge badge--{{ order.status }}">{{ order.status }}</span></td>
+                <td style="white-space: nowrap;">{{ order.created_at.strftime('%b %d, %Y') }}</td>
+                <td>
+                    <div class="btn-group">
+                        <a href="{{ url_for('order_detail', order_id=order.id) }}" class="btn btn--secondary btn--sm">View</a>
+                        <form method="POST" action="{{ url_for('order_delete', order_id=order.id) }}" style="display:inline;"
+                              onsubmit="return confirm('Delete order #{{ order.id }}?');">
+                            <button type="submit" class="btn btn--danger btn--sm">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state__icon">📋</div>
+    <div class="empty-state__text">No orders found{% if status_filter != 'all' %} with status "{{ status_filter }}"{% endif %}.</div>
+    <a href="{{ url_for('order_select_location') }}" class="btn btn--primary">+ Place New Order</a>
+</div>
+{% endif %}
+{% endblock %}

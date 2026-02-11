@@ -1,0 +1,58 @@
+# =============================================================================
+# ArgoCD Application — GitOps deployment for Cream de la Crème
+# =============================================================================
+# To use this:
+#   1. Push this entire repo to your GitHub account.
+#   2. Update the `repoURL` below to point to your repository.
+#   3. Apply this manifest to your OpenShift cluster where ArgoCD is installed:
+#      oc apply -f gitops/argocd-application.yaml
+# =============================================================================
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cream-de-la-creme
+  namespace: openshift-gitops   # ArgoCD namespace on OpenShift
+spec:
+  project: default
+
+  source:
+    # CHANGE THIS to your GitHub repository URL
+    repoURL: https://github.com/CHANGEME/cream-de-la-creme.git
+    targetRevision: main
+    path: helm-chart
+
+    # Helm value overrides (optional — edit as needed)
+    helm:
+      values: |
+        frontend:
+          image:
+            repository: quay.io/CHANGEME/cream-de-la-creme
+            tag: latest
+          secretKey: "REPLACE-WITH-REAL-SECRET"
+
+        database:
+          user: creamuser
+          password: creampass
+          name: creamdb
+          persistence:
+            storageClass: ""
+            size: 5Gi
+
+        route:
+          frontend:
+            enabled: true
+          database:
+            enabled: true
+
+  destination:
+    # Target OpenShift cluster and namespace
+    server: https://kubernetes.default.svc
+    namespace: cream-de-la-creme
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true

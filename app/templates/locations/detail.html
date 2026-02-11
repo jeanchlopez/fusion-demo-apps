@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}{{ location.name }} — Cream de la Crème{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if location.location_type == 'truck' %}🚚{% else %}🏪{% endif %} <em>{{ location.name }}</em></h1>
+    <div class="btn-group">
+        <a href="{{ url_for('product_create', loc_id=location.id) }}" class="btn btn--primary">+ Add Product</a>
+        <a href="{{ url_for('location_edit', loc_id=location.id) }}" class="btn btn--secondary">✏️ Edit</a>
+        <a href="{{ url_for('locations_list') }}" class="btn btn--secondary">← Back</a>
+    </div>
+</div>
+
+<div class="grid-2" style="margin-bottom: 2rem;">
+    <div class="card">
+        <div class="card__header">Location Details</div>
+        <div class="card__body">
+            <p><strong>Type:</strong> <span class="badge badge--{{ location.location_type }}">{{ location.location_type }}</span></p>
+            {% if location.address %}
+            <p style="margin-top: 0.5rem;"><strong>Address:</strong> {{ location.address }}</p>
+            {% endif %}
+            {% if location.description %}
+            <p style="margin-top: 0.5rem;"><strong>Description:</strong> {{ location.description }}</p>
+            {% endif %}
+            <p style="margin-top: 0.5rem;"><strong>Sales Tax Rate:</strong> {{ "%.3f"|format(location.tax_rate) }}%</p>
+            <p style="margin-top: 0.5rem;"><strong>Status:</strong>
+                {% if location.is_active %}
+                    <span style="color: var(--clr-success);">● Active</span>
+                {% else %}
+                    <span style="color: var(--clr-danger);">● Inactive</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card__header">Quick Stats</div>
+        <div class="card__body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: center;">
+                <div>
+                    <div style="font-family: var(--ff-display); font-size: 2rem; font-weight: 900; color: var(--clr-chocolate);">{{ products|length }}</div>
+                    <div style="font-size: 0.8rem; color: var(--clr-text-muted); text-transform: uppercase;">Products</div>
+                </div>
+                <div>
+                    <div style="font-family: var(--ff-display); font-size: 2rem; font-weight: 900; color: var(--clr-chocolate);">{{ orders|length }}</div>
+                    <div style="font-size: 0.8rem; color: var(--clr-text-muted); text-transform: uppercase;">Recent Orders</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Products Section -->
+<h2 style="font-family: var(--ff-display); font-size: 1.5rem; margin-bottom: 1rem; color: var(--clr-chocolate);">🍨 Products</h2>
+
+{% if products %}
+<div class="table-wrap" style="margin-bottom: 2rem;">
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Availability</th>
+                <th>Small</th>
+                <th>Medium</th>
+                <th>Large</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in products %}
+            <tr>
+                <td>
+                    <strong>{{ p.name }}</strong>
+                    {% if p.description %}<br><small style="color: var(--clr-text-muted);">{{ p.description }}</small>{% endif %}
+                </td>
+                <td>
+                    {% if p.availability == 'truck' %}<span class="badge badge--truck">Truck Only</span>
+                    {% elif p.availability == 'shop' %}<span class="badge badge--shop">Shop Only</span>
+                    {% else %}<span class="badge badge--both">Both</span>{% endif %}
+                </td>
+                <td class="price-tag">${{ "%.2f"|format(p.price_small) }}</td>
+                <td class="price-tag">${{ "%.2f"|format(p.price_medium) }}</td>
+                <td class="price-tag">${{ "%.2f"|format(p.price_large) }}</td>
+                <td>
+                    {% if p.is_available %}
+                        <span style="color: var(--clr-success);">● Available</span>
+                    {% else %}
+                        <span style="color: var(--clr-danger);">● Unavailable</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="btn-group">
+                        <a href="{{ url_for('product_edit', prod_id=p.id) }}" class="btn btn--secondary btn--sm">Edit</a>
+                        <form method="POST" action="{{ url_for('product_delete', prod_id=p.id) }}" style="display:inline;" onsubmit="return confirm('Delete product {{ p.name }}?');">
+                            <button type="submit" class="btn btn--danger btn--sm">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state" style="margin-bottom: 2rem;">
+    <div class="empty-state__icon">🍨</div>
+    <div class="empty-state__text">No products yet. Add your first product!</div>
+    <a href="{{ url_for('product_create', loc_id=location.id) }}" class="btn btn--primary">+ Add Product</a>
+</div>
+{% endif %}
+
+<!-- Recent Orders Section -->
+<h2 style="font-family: var(--ff-display); font-size: 1.5rem; margin-bottom: 1rem; color: var(--clr-chocolate);">📋 Recent Orders</h2>
+
+{% if orders %}
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for o in orders %}
+            <tr>
+                <td><a href="{{ url_for('order_detail', order_id=o.id) }}">#{{ o.id }}</a></td>
+                <td>{{ o.customer_name }}</td>
+                <td class="price-tag">${{ "%.2f"|format(o.total) }}</td>
+                <td><span class="badge badge--{{ o.status }}">{{ o.status }}</span></td>
+                <td>{{ o.created_at.strftime('%b %d, %Y %I:%M %p') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state__icon">📋</div>
+    <div class="empty-state__text">No orders yet at this location.</div>
+</div>
+{% endif %}
+{% endblock %}

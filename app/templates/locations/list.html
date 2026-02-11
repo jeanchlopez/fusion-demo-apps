@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Locations — Cream de la Crème{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📍 <em>Locations</em></h1>
+    <a href="{{ url_for('location_create') }}" class="btn btn--primary">+ Add Location</a>
+</div>
+
+<div class="filter-tabs">
+    <a href="{{ url_for('locations_list', type='all') }}" class="filter-tab {% if filter_type == 'all' %}filter-tab--active{% endif %}">All</a>
+    <a href="{{ url_for('locations_list', type='truck') }}" class="filter-tab {% if filter_type == 'truck' %}filter-tab--active{% endif %}">🚚 Trucks</a>
+    <a href="{{ url_for('locations_list', type='shop') }}" class="filter-tab {% if filter_type == 'shop' %}filter-tab--active{% endif %}">🏪 Shops</a>
+</div>
+
+{% if locations %}
+<div class="grid-2">
+    {% for loc in locations %}
+    <div class="card">
+        <div class="card__body">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+                <div>
+                    <span style="font-size: 1.5rem;">{% if loc.location_type == 'truck' %}🚚{% else %}🏪{% endif %}</span>
+                    <a href="{{ url_for('location_detail', loc_id=loc.id) }}" style="font-family: var(--ff-display); font-weight: 700; font-size: 1.15rem; color: var(--clr-chocolate); text-decoration: none; margin-left: 0.5rem;">{{ loc.name }}</a>
+                </div>
+                <span class="badge badge--{{ loc.location_type }}">{{ loc.location_type }}</span>
+            </div>
+            {% if loc.address %}
+            <p style="font-size: 0.88rem; color: var(--clr-text-muted); margin-bottom: 0.5rem;">📍 {{ loc.address }}</p>
+            {% endif %}
+            <p style="font-size: 0.85rem; color: var(--clr-text-muted);">
+                Tax Rate: <strong>{{ "%.3f"|format(loc.tax_rate) }}%</strong> &bull;
+                Products: <strong>{{ loc.products|length }}</strong> &bull;
+                {% if loc.is_active %}
+                    <span style="color: var(--clr-success);">● Active</span>
+                {% else %}
+                    <span style="color: var(--clr-danger);">● Inactive</span>
+                {% endif %}
+            </p>
+        </div>
+        <div class="card__footer">
+            <div class="btn-group">
+                <a href="{{ url_for('location_detail', loc_id=loc.id) }}" class="btn btn--secondary btn--sm">View</a>
+                <a href="{{ url_for('location_edit', loc_id=loc.id) }}" class="btn btn--secondary btn--sm">Edit</a>
+                <form method="POST" action="{{ url_for('location_delete', loc_id=loc.id) }}" style="display: inline;" onsubmit="return confirm('Delete location {{ loc.name }}? All products and orders at this location will also be deleted.');">
+                    <button type="submit" class="btn btn--danger btn--sm">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state__icon">📍</div>
+    <div class="empty-state__text">No locations found. Add your first ice cream truck or shop!</div>
+    <a href="{{ url_for('location_create') }}" class="btn btn--primary">+ Add Location</a>
+</div>
+{% endif %}
+{% endblock %}

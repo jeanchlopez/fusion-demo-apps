@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{% if product %}Edit {{ product.name }}{% else %}New Product{% endif %} — Cream de la Crème{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if product %}✏️ Edit <em>{{ product.name }}</em>{% else %}➕ New <em>Product</em>{% endif %}</h1>
+    <a href="{{ url_for('location_detail', loc_id=location.id) }}" class="btn btn--secondary">← Back to {{ location.name }}</a>
+</div>
+
+<div class="card" style="max-width: 700px;">
+    <div class="card__header">
+        {% if location.location_type == 'truck' %}🚚{% else %}🏪{% endif %}
+        {{ location.name }}
+    </div>
+    <div class="card__body">
+        <form method="POST" action="{% if product %}{{ url_for('product_edit', prod_id=product.id) }}{% else %}{{ url_for('product_create', loc_id=location.id) }}{% endif %}">
+
+            <div class="form-group">
+                <label for="name">Product Name *</label>
+                <input type="text" id="name" name="name" class="form-control" required
+                       value="{{ product.name if product else '' }}"
+                       placeholder="e.g. Vanilla Bean Swirl">
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" class="form-control"
+                          placeholder="Rich, creamy vanilla with real bean specks...">{{ product.description if product else '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Availability *</label>
+                <p style="font-size: 0.8rem; color: var(--clr-text-muted); margin-bottom: 0.5rem;">
+                    Select where this product can be sold:
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <label class="form-check">
+                        <input type="radio" name="availability" value="truck"
+                               {% if product and product.availability == 'truck' %}checked{% endif %}>
+                        <span>🚚 Ice Cream Trucks only</span>
+                    </label>
+                    <label class="form-check">
+                        <input type="radio" name="availability" value="shop"
+                               {% if product and product.availability == 'shop' %}checked{% endif %}>
+                        <span>🏪 Ice Cream Shops only</span>
+                    </label>
+                    <label class="form-check">
+                        <input type="radio" name="availability" value="both"
+                               {% if product is none or product.availability == 'both' %}checked{% endif %}>
+                        <span>🍦 Both Trucks and Shops</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Unit Prices by Size *</label>
+                <div class="form-row">
+                    <div>
+                        <label for="price_small" style="font-size: 0.8rem; color: var(--clr-text-muted);">Small ($)</label>
+                        <input type="number" id="price_small" name="price_small" class="form-control"
+                               step="0.01" min="0" required
+                               value="{{ '%.2f'|format(product.price_small) if product else '3.50' }}"
+                               placeholder="3.50">
+                    </div>
+                    <div>
+                        <label for="price_medium" style="font-size: 0.8rem; color: var(--clr-text-muted);">Medium ($)</label>
+                        <input type="number" id="price_medium" name="price_medium" class="form-control"
+                               step="0.01" min="0" required
+                               value="{{ '%.2f'|format(product.price_medium) if product else '5.00' }}"
+                               placeholder="5.00">
+                    </div>
+                    <div>
+                        <label for="price_large" style="font-size: 0.8rem; color: var(--clr-text-muted);">Large ($)</label>
+                        <input type="number" id="price_large" name="price_large" class="form-control"
+                               step="0.01" min="0" required
+                               value="{{ '%.2f'|format(product.price_large) if product else '6.50' }}"
+                               placeholder="6.50">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-check">
+                    <input type="checkbox" name="is_available"
+                           {% if product is none or product.is_available %}checked{% endif %}>
+                    <span>Available for ordering</span>
+                </label>
+            </div>
+
+            <div class="btn-group" style="margin-top: 1.5rem;">
+                <button type="submit" class="btn btn--primary btn--lg">
+                    {% if product %}💾 Save Changes{% else %}🚀 Create Product{% endif %}
+                </button>
+                <a href="{{ url_for('location_detail', loc_id=location.id) }}" class="btn btn--secondary btn--lg">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Cream de la Crème{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🍦 <em>Dashboard</em></h1>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-card__icon">🚚</div>
+        <div class="stat-card__value">{{ trucks }}</div>
+        <div class="stat-card__label">Ice Cream Trucks</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card__icon">🏪</div>
+        <div class="stat-card__value">{{ shops }}</div>
+        <div class="stat-card__label">Ice Cream Shops</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card__icon">🍨</div>
+        <div class="stat-card__value">{{ products_count }}</div>
+        <div class="stat-card__label">Products</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card__icon">📋</div>
+        <div class="stat-card__value">{{ orders_count }}</div>
+        <div class="stat-card__label">Total Orders</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card__header">Quick Actions</div>
+        <div class="card__body">
+            <div class="btn-group" style="flex-direction: column; align-items: flex-start; gap: 0.75rem;">
+                <a href="{{ url_for('location_create') }}" class="btn btn--primary btn--lg">🚚 Add Truck or Shop</a>
+                <a href="{{ url_for('order_select_location') }}" class="btn btn--mint btn--lg">🛒 Place New Order</a>
+                <a href="{{ url_for('locations_list') }}" class="btn btn--secondary btn--lg">📍 Manage Locations</a>
+                <a href="{{ url_for('orders_list') }}" class="btn btn--secondary btn--lg">📋 View All Orders</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card__header">Recent Orders</div>
+        <div class="card__body">
+            {% if recent_orders %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Location</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td><a href="{{ url_for('order_detail', order_id=order.id) }}">#{{ order.id }}</a></td>
+                        <td>{{ order.location.name }}</td>
+                        <td class="price-tag">${{ "%.2f"|format(order.total) }}</td>
+                        <td><span class="badge badge--{{ order.status }}">{{ order.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state__icon">🍧</div>
+                <div class="empty-state__text">No orders yet. Start by placing one!</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

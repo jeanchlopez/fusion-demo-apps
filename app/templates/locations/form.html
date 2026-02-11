@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{% if location %}Edit {{ location.name }}{% else %}New Location{% endif %} — Cream de la Crème{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if location %}✏️ Edit <em>{{ location.name }}</em>{% else %}➕ New <em>Location</em>{% endif %}</h1>
+    <a href="{{ url_for('locations_list') }}" class="btn btn--secondary">← Back to Locations</a>
+</div>
+
+<div class="card" style="max-width: 700px;">
+    <div class="card__body">
+        <form method="POST" action="{% if location %}{{ url_for('location_edit', loc_id=location.id) }}{% else %}{{ url_for('location_create') }}{% endif %}">
+
+            <div class="form-group">
+                <label for="name">Location Name *</label>
+                <input type="text" id="name" name="name" class="form-control" required
+                       value="{{ location.name if location else '' }}"
+                       placeholder="e.g. Sweet Wheels #1 or Downtown Scoop Shop">
+            </div>
+
+            <div class="form-group">
+                <label for="location_type">Type *</label>
+                <select id="location_type" name="location_type" class="form-control" required>
+                    <option value="truck" {% if location and location.location_type == 'truck' %}selected{% endif %}>🚚 Ice Cream Truck</option>
+                    <option value="shop" {% if location and location.location_type == 'shop' %}selected{% endif %}>🏪 Ice Cream Shop</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Address</label>
+                <input type="text" id="address" name="address" class="form-control"
+                       value="{{ location.address if location else '' }}"
+                       placeholder="123 Ice Cream Ave, Sweet City">
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" class="form-control"
+                          placeholder="A brief description of this location...">{{ location.description if location else '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="tax_rate">Sales Tax Rate (%) *</label>
+                <input type="number" id="tax_rate" name="tax_rate" class="form-control" required
+                       step="0.001" min="0" max="30"
+                       value="{{ '%.3f'|format(location.tax_rate) if location else '8.875' }}"
+                       placeholder="8.875">
+                <small style="color: var(--clr-text-muted); font-size: 0.8rem;">Enter the sales tax percentage for this location (e.g. 8.875 for 8.875%)</small>
+            </div>
+
+            <div class="form-group">
+                <label class="form-check">
+                    <input type="checkbox" name="is_active"
+                           {% if location is none or location.is_active %}checked{% endif %}>
+                    <span>Active (accepting orders)</span>
+                </label>
+            </div>
+
+            <div class="btn-group" style="margin-top: 1.5rem;">
+                <button type="submit" class="btn btn--primary btn--lg">
+                    {% if location %}💾 Save Changes{% else %}🚀 Create Location{% endif %}
+                </button>
+                <a href="{{ url_for('locations_list') }}" class="btn btn--secondary btn--lg">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+# =============================================================================
+# Cream de la Crème — Helm Values
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Frontend (Flask Application)
+# ---------------------------------------------------------------------------
+frontend:
+  replicaCount: 1
+
+  image:
+    repository: quay.io/CHANGEME/cream-de-la-creme
+    tag: "latest"
+    pullPolicy: IfNotPresent
+
+  # Port the Flask container listens on
+  port: 8080
+
+  # Resource limits
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  # Flask secret key (override in production!)
+  secretKey: "change-this-to-a-real-secret-key"
+
+  # Health check paths
+  healthCheck:
+    path: /healthz
+    initialDelaySeconds: 10
+    periodSeconds: 15
+
+# ---------------------------------------------------------------------------
+# Database (PostgreSQL)
+# ---------------------------------------------------------------------------
+database:
+  # Database credentials
+  user: creamuser
+  password: creampass
+  name: creamdb
+
+  image:
+    repository: registry.redhat.io/rhel9/postgresql-15
+    tag: "latest"
+    pullPolicy: IfNotPresent
+
+  # Port PostgreSQL listens on
+  port: 5432
+
+  # Resource limits
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  # Persistent Volume Claim settings
+  persistence:
+    enabled: true
+    # Set to your desired OpenShift storage class.
+    # Examples: "gp3-csi", "ocs-storagecluster-ceph-rbd", "managed-premium", ""
+    # Set to "" or null to use the cluster default storage class.
+    storageClass: ""
+    size: 5Gi
+    accessMode: ReadWriteOnce
+
+# ---------------------------------------------------------------------------
+# OpenShift Route
+# ---------------------------------------------------------------------------
+route:
+  # Frontend route
+  frontend:
+    enabled: true
+    # Leave host empty for auto-generated hostname, or set your custom FQDN
+    host: ""
+    # TLS termination: edge, passthrough, reencrypt, or "" for no TLS
+    tls:
+      termination: edge
+      insecureEdgeTerminationPolicy: Redirect
+
+  # Database route (for external access — use with caution in production)
+  database:
+    enabled: true
+    host: ""
+    tls:
+      termination: passthrough
+
+# ---------------------------------------------------------------------------
+# Namespace / project (optional, usually set by `helm install -n <ns>`)
+# ---------------------------------------------------------------------------
+namespace: ""

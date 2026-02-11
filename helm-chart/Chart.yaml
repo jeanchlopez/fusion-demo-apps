@@ -1,0 +1,19 @@
+apiVersion: v2
+name: cream-de-la-creme
+description: >-
+  Ice Cream Fleet & Shop Management Application.
+  Deploys a Python/Flask frontend and a PostgreSQL database
+  on Red Hat OpenShift with persistent storage.
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - ice-cream
+  - flask
+  - openshift
+  - python
+  - postgresql
+home: https://github.com/CHANGEME/cream-de-la-creme
+maintainers:
+  - name: Your Name
+    email: you@example.com

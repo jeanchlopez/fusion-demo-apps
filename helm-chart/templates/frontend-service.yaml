@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "cream.fullname" . }}-frontend-service
+  labels:
+    {{- include "cream.labels" . | nindent 4 }}
+    {{- include "cream.frontend.selectorLabels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - port: {{ .Values.frontend.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "cream.frontend.selectorLabels" . | nindent 4 }}

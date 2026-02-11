@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Select Location — New Order — Cream de la Crème{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🛒 New Order — <em>Choose Location</em></h1>
+</div>
+
+<p style="color: var(--clr-text-muted); margin-bottom: 1.5rem; font-size: 0.95rem;">
+    Select an ice cream truck or shop to place your order:
+</p>
+
+{% if locations %}
+<div class="grid-3">
+    {% for loc in locations %}
+    <a href="{{ url_for('order_create', loc_id=loc.id) }}"
+       class="location-select-card location-select-card--{{ loc.location_type }}">
+        <div class="location-select-card__icon">
+            {% if loc.location_type == 'truck' %}🚚{% else %}🏪{% endif %}
+        </div>
+        <div class="location-select-card__name">{{ loc.name }}</div>
+        <div class="location-select-card__meta">
+            {{ loc.location_type|capitalize }} &bull; Tax: {{ "%.3f"|format(loc.tax_rate) }}%
+            {% if loc.address %}&bull; {{ loc.address }}{% endif %}
+        </div>
+        <div style="margin-top: 0.75rem;">
+            <span style="font-size: 0.8rem; color: var(--clr-caramel); font-weight: 600;">
+                {{ loc.products|length }} product{{ 's' if loc.products|length != 1 else '' }} available →
+            </span>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state__icon">📍</div>
+    <div class="empty-state__text">No active locations found. Create a location first!</div>
+    <a href="{{ url_for('location_create') }}" class="btn btn--primary">+ Add Location</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block title %}New Order at {{ location.name }} — Cream de la Crème{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🛒 Order at <em>{{ location.name }}</em></h1>
+    <a href="{{ url_for('order_select_location') }}" class="btn btn--secondary">← Change Location</a>
+</div>
+
+<div style="margin-bottom: 1rem; font-size: 0.9rem; color: var(--clr-text-muted);">
+    {% if location.location_type == 'truck' %}🚚 Ice Cream Truck{% else %}🏪 Ice Cream Shop{% endif %}
+    &bull; Tax Rate: <strong>{{ "%.3f"|format(location.tax_rate) }}%</strong>
+</div>
+
+{% if products %}
+<form method="POST" action="{{ url_for('order_create', loc_id=location.id) }}" id="orderForm">
+    <div style="display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem; align-items: start;">
+
+        <!-- Product Selection -->
+        <div>
+            <h2 style="font-family: var(--ff-display); font-size: 1.3rem; margin-bottom: 1rem; color: var(--clr-chocolate);">Select Items</h2>
+            <div class="grid-2" style="grid-template-columns: 1fr;">
+                {% for product in products %}
+                <div class="product-order-card" data-product-id="{{ product.id }}">
+                    <div class="product-order-card__name">
+                        🍨 {{ product.name }}
+                        <span class="badge badge--{{ product.availability }}" style="font-size: 0.65rem; vertical-align: middle;">
+                            {% if product.availability == 'truck' %}Truck{% elif product.availability == 'shop' %}Shop{% else %}Both{% endif %}
+                        </span>
+                    </div>
+                    {% if product.description %}
+                    <p style="font-size: 0.82rem; color: var(--clr-text-muted); margin-bottom: 0.75rem;">{{ product.description }}</p>
+                    {% endif %}
+
+                    {% if product.price_small > 0 %}
+                    <div class="size-row">
+                        <span class="size-label"><span class="badge badge--small">S</span> Small</span>
+                        <span class="size-price">${{ "%.2f"|format(product.price_small) }}</span>
+                        <input type="number" name="qty_{{ product.id }}_small" class="qty-input qty-field"
+                               min="0" value="0"
+                               data-product-id="{{ product.id }}"
+                               data-size="small"
+                               data-unit-price="{{ product.price_small }}">
+                    </div>
+                    {% endif %}
+
+                    {% if product.price_medium > 0 %}
+                    <div class="size-row">
+                        <span class="size-label"><span class="badge badge--medium">M</span> Medium</span>
+                        <span class="size-price">${{ "%.2f"|format(product.price_medium) }}</span>
+                        <input type="number" name="qty_{{ product.id }}_medium" class="qty-input qty-field"
+                               min="0" value="0"
+                               data-product-id="{{ product.id }}"
+                               data-size="medium"
+                               data-unit-price="{{ product.price_medium }}">
+                    </div>
+                    {% endif %}
+
+                    {% if product.price_large > 0 %}
+                    <div class="size-row">
+                        <span class="size-label"><span class="badge badge--large">L</span> Large</span>
+                        <span class="size-price">${{ "%.2f"|format(product.price_large) }}</span>
+                        <input type="number" name="qty_{{ product.id }}_large" class="qty-input qty-field"
+                               min="0" value="0"
+                               data-product-id="{{ product.id }}"
+                               data-size="large"
+                               data-unit-price="{{ product.price_large }}">
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Order Summary Sidebar -->
+        <div style="position: sticky; top: 84px;">
+            <div class="card">
+                <div class="card__header">🧾 Order Summary</div>
+                <div class="card__body">
+                    <div class="form-group">
+                        <label for="customer_name">Customer Name</label>
+                        <input type="text" id="customer_name" name="customer_name" class="form-control"
+                               placeholder="Walk-in" value="">
+                    </div>
+
+                    <div id="itemsList" style="margin-bottom: 1rem;">
+                        <p style="color: var(--clr-text-muted); font-size: 0.85rem; font-style: italic;">No items selected yet...</p>
+                    </div>
+
+                    <div class="price-breakdown">
+                        <div class="price-row">
+                            <span>Subtotal</span>
+                            <span id="subtotalDisplay" class="price-tag">$0.00</span>
+                        </div>
+                        <div class="price-row">
+                            <span>Tax ({{ "%.3f"|format(location.tax_rate) }}%)</span>
+                            <span id="taxDisplay">$0.00</span>
+                        </div>
+                        <div class="price-row" style="display: flex; align-items: center;">
+                            <label for="tip_amount" style="margin: 0;">Tip ($)</label>
+                            <input type="number" id="tip_amount" name="tip_amount"
+                                   class="form-control" style="width: 100px; text-align: right; padding: 0.3rem 0.5rem;"
+                                   step="0.01" min="0" value="0.00">
+                        </div>
+                        <div class="price-row price-row--total">
+                            <span>Total</span>
+                            <span id="totalDisplay" class="price-tag price-tag--lg">$0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Tip preset buttons -->
+                    <div style="display: flex; gap: 0.35rem; margin-top: 0.75rem; flex-wrap: wrap;">
+                        <button type="button" class="btn btn--secondary btn--sm tip-preset" data-percent="10">10%</button>
+                        <button type="button" class="btn btn--secondary btn--sm tip-preset" data-percent="15">15%</button>
+                        <button type="button" class="btn btn--secondary btn--sm tip-preset" data-percent="20">20%</button>
+                        <button type="button" class="btn btn--secondary btn--sm tip-preset" data-percent="25">25%</button>
+                    </div>
+
+                    <button type="submit" class="btn btn--success btn--lg" style="width: 100%; margin-top: 1.25rem; justify-content: center;">
+                        ✅ Place Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state__icon">🍨</div>
+    <div class="empty-state__text">No products available at this location. Add products first!</div>
+    <a href="{{ url_for('product_create', loc_id=location.id) }}" class="btn btn--primary">+ Add Product</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    const TAX_RATE = {{ location.tax_rate }};
+
+    function recalculate() {
+        const fields = document.querySelectorAll('.qty-field');
+        let subtotal = 0;
+        const itemsMap = {};
+
+        fields.forEach(function(f) {
+            const qty = parseInt(f.value) || 0;
+            if (qty > 0) {
+                const price = parseFloat(f.dataset.unitPrice);
+                const lineTotal = qty * price;
+                subtotal += lineTotal;
+
+                const card = f.closest('.product-order-card');
+                const productName = card.querySelector('.product-order-card__name').textContent.trim().split('\n')[0].trim();
+                const size = f.dataset.size.charAt(0).toUpperCase() + f.dataset.size.slice(1);
+
+                if (!itemsMap[productName]) itemsMap[productName] = [];
+                itemsMap[productName].push(size + ' x' + qty + ' = $' + lineTotal.toFixed(2));
+            }
+        });
+
+        const tipEl = document.getElementById('tip_amount');
+        const tip = parseFloat(tipEl.value) || 0;
+        const tax = subtotal * TAX_RATE / 100;
+        const total = subtotal + tax + tip;
+
+        document.getElementById('subtotalDisplay').textContent = '$' + subtotal.toFixed(2);
+        document.getElementById('taxDisplay').textContent = '$' + tax.toFixed(2);
+        document.getElementById('totalDisplay').textContent = '$' + total.toFixed(2);
+
+        // Update items list
+        const itemsList = document.getElementById('itemsList');
+        if (Object.keys(itemsMap).length === 0) {
+            itemsList.innerHTML = '<p style="color: var(--clr-text-muted); font-size: 0.85rem; font-style: italic;">No items selected yet...</p>';
+        } else {
+            let html = '';
+            for (const name in itemsMap) {
+                html += '<div style="margin-bottom: 0.5rem;"><strong style="font-size: 0.85rem;">' + name.replace(/🍨\s*/, '') + '</strong>';
+                itemsMap[name].forEach(function(detail) {
+                    html += '<div style="font-size: 0.8rem; color: var(--clr-text-muted); padding-left: 0.5rem;">' + detail + '</div>';
+                });
+                html += '</div>';
+            }
+            itemsList.innerHTML = html;
+        }
+
+        // Update tip presets
+        document.querySelectorAll('.tip-preset').forEach(function(btn) {
+            const pct = parseInt(btn.dataset.percent);
+            const tipVal = subtotal * pct / 100;
+            btn.textContent = pct + '% ($' + tipVal.toFixed(2) + ')';
+        });
+    }
+
+    // Attach events
+    document.querySelectorAll('.qty-field').forEach(function(f) {
+        f.addEventListener('input', recalculate);
+        f.addEventListener('change', recalculate);
+    });
+
+    document.getElementById('tip_amount').addEventListener('input', recalculate);
+    document.getElementById('tip_amount').addEventListener('change', recalculate);
+
+    document.querySelectorAll('.tip-preset').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const fields = document.querySelectorAll('.qty-field');
+            let subtotal = 0;
+            fields.forEach(function(f) {
+                const qty = parseInt(f.value) || 0;
+                if (qty > 0) {
+                    subtotal += qty * parseFloat(f.dataset.unitPrice);
+                }
+            });
+            const pct = parseInt(btn.dataset.percent);
+            document.getElementById('tip_amount').value = (subtotal * pct / 100).toFixed(2);
+            recalculate();
+        });
+    });
+
+    recalculate();
+})();
+</script>
+{% endblock %}

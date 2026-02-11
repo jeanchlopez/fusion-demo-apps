@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "cream.fullname" . }}-db-service
+  labels:
+    {{- include "cream.labels" . | nindent 4 }}
+    {{- include "cream.db.selectorLabels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - port: {{ .Values.database.port }}
+      targetPort: postgresql
+      protocol: TCP
+      name: postgresql
+  selector:
+    {{- include "cream.db.selectorLabels" . | nindent 4 }}

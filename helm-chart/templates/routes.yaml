@@ -1,0 +1,50 @@
+{{- if .Values.route.frontend.enabled }}
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ include "cream.fullname" . }}-frontend
+  labels:
+    {{- include "cream.labels" . | nindent 4 }}
+    {{- include "cream.frontend.selectorLabels" . | nindent 4 }}
+spec:
+  {{- if .Values.route.frontend.host }}
+  host: {{ .Values.route.frontend.host }}
+  {{- end }}
+  to:
+    kind: Service
+    name: {{ include "cream.fullname" . }}-frontend-service
+    weight: 100
+  port:
+    targetPort: http
+  {{- if .Values.route.frontend.tls.termination }}
+  tls:
+    termination: {{ .Values.route.frontend.tls.termination }}
+    insecureEdgeTerminationPolicy: {{ .Values.route.frontend.tls.insecureEdgeTerminationPolicy }}
+  {{- end }}
+  wildcardPolicy: None
+{{- end }}
+---
+{{- if .Values.route.database.enabled }}
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ include "cream.fullname" . }}-db
+  labels:
+    {{- include "cream.labels" . | nindent 4 }}
+    {{- include "cream.db.selectorLabels" . | nindent 4 }}
+spec:
+  {{- if .Values.route.database.host }}
+  host: {{ .Values.route.database.host }}
+  {{- end }}
+  to:
+    kind: Service
+    name: {{ include "cream.fullname" . }}-db-service
+    weight: 100
+  port:
+    targetPort: postgresql
+  {{- if .Values.route.database.tls.termination }}
+  tls:
+    termination: {{ .Values.route.database.tls.termination }}
+  {{- end }}
+  wildcardPolicy: None
+{{- end }}
